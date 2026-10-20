@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- Moved MoveFade/ScaleFade presets out of Runtime into `Samples~/TweenPresets/Resources/Tween` and copied the six sandbox tween presets into the same sample.
+
+- Pause playback before killing it so deferred DOTween removal cannot advance motion/fade after cancellation.
+- Added MoveFade and ScaleFade effects for Auto/Manual tween players, importable timing presets in the Tween Presets sample, and input gating during transitions.
+
 ## [1.0.6] - 2026-10-16
 
 - In Editor/Device Simulator, fall back to the current Screen bounds when reported safe-area pixels exceed those bounds, preventing UI anchors outside the viewport. Player behavior remains unchanged.

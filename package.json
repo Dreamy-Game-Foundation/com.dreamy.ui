@@ -22,5 +22,12 @@
     "tabs",
     "tween",
     "dreamy"
+  ],
+  "samples": [
+    {
+      "displayName": "Tween Presets",
+      "description": "Default timing presets for Scale, Fade, Move, Rotate, Size, Color, MoveFade and ScaleFade UI tweens.",
+      "path": "Samples~/TweenPresets"
+    }
   ]
 }

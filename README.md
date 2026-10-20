@@ -44,12 +44,16 @@ UIPanel chọn Layer Screen/Popup/Overlay; đặt UILayerRoot dưới manager ho
 
 UITweenPlayer có Auto (thu thập component dưới hierarchy, dừng tại player lồng) và Manual (nhóm target/effect được cấu hình trong Inspector). Tạo preset tại Assets/Create/Dreamy/UI/Tween Preset; cấu hình TweenPresetLibrary hoặc override duration/ease/delay cho show/hide.
 
+MoveFade và ScaleFade có component `UITweenMoveFade`/`UITweenScaleFade` cho Auto, hoặc chọn hiệu ứng tương ứng bằng nút **+** trong Manual. Import sample **Tween Presets** trong Package Manager để dùng preset MoveFade/ScaleFade; library của project vẫn được ưu tiên. MoveFade dùng hidden offset (mặc định Y = -100); ScaleFade dùng hidden scale (mặc định 0). Cả hai giữ vị trí/scale và alpha ban đầu khi hiện, tắt tương tác/raycast trong lúc chuyển tiếp và khi ẩn.
+
 TweenDelayControl và marker TweenDelayByIndex dùng cho item xuất hiện tuần tự. Sau spawn/reorder, cập nhật delay theo API của control; giữ một chủ sở hữu timing. UITweenPlayer chỉ chạy effect. UIProgressBar dùng Image Filled; UIShineWave có material runtime riêng, controller tổ chức các đợt shine. UIScalable có thể dùng pulse khi idle.
 
 Trong method async UniTask, dùng Show để mở panel đã tự bind, Create để bind presenter trước animation, Close để đóng, Transition để chuyển từ panel hiện tại. Game giữ localization, art, âm thanh và logic scene.
 ## Sample
 
-Manifest hiện không khai báo sample để import qua Package Manager.
+Sample **Tween Presets** tại `Samples~/TweenPresets` chứa 8 preset: Scale, Fade, Move, Rotate, Size, Color, MoveFade và ScaleFade. Sáu preset cơ bản được copy từ `Assets/Resources/Tween` của sandbox.
+
+Trong Package Manager, chọn **Dreamy UI > Samples > Tween Presets > Import**. Sample giữ cấu trúc `Resources/Tween` để cơ chế tìm preset hiện có dùng được sau khi import; asset mẫu không nằm trong Runtime của package.
 
 ## Addressables Group và class address
 

@@ -13,7 +13,9 @@ namespace Dreamy.UI
         Fade,
         Move,
         Rotate,
-        Size
+        Size,
+        MoveFade,
+        ScaleFade
     }
 
     [Serializable]
@@ -284,6 +286,79 @@ namespace Dreamy.UI
         }
         protected override void ApplyShown(Transform target) { if (target is RectTransform rect) rect.sizeDelta = shownSize; }
         protected override void ApplyHidden(Transform target) { if (target is RectTransform rect) rect.sizeDelta = hiddenSize; }
+    }
+
+
+    [Serializable]
+    public sealed class MoveFadeTweenEffect : UITweenDefinition
+    {
+        [SerializeField] private Vector2 hiddenOffset = new Vector2(0f, -100f);
+        [NonSerialized] private Vector2 shownPosition;
+        [NonSerialized] private float shownAlpha;
+        public override TweenEffectType Type => TweenEffectType.MoveFade;
+
+        protected override void CaptureShownState(Transform target)
+        {
+            if (!(target is RectTransform rect)) throw new MissingComponentException("MoveFade requires a RectTransform.");
+            shownPosition = rect.anchoredPosition;
+            shownAlpha = TweenFadeMotion.GetGroup(target).alpha;
+        }
+
+        protected override Tween CreateTween(Transform target, bool show, TweenTimingData timing)
+        {
+            float duration = show ? timing.DurationIn : timing.DurationOut;
+            return TweenFadeMotion.Create(target, ((RectTransform)target).DOAnchorPos(show ? shownPosition : shownPosition + hiddenOffset, duration),
+                show, shownAlpha, duration, show ? timing.EaseIn : timing.EaseOut,
+                show ? timing.DelayIn : timing.DelayOut);
+        }
+
+        protected override void ApplyShown(Transform target)
+        {
+            if (target is RectTransform rect) rect.anchoredPosition = shownPosition;
+            TweenFadeMotion.Apply(target, true, shownAlpha);
+        }
+
+        protected override void ApplyHidden(Transform target)
+        {
+            if (target is RectTransform rect) rect.anchoredPosition = shownPosition + hiddenOffset;
+            TweenFadeMotion.Apply(target, false, shownAlpha);
+        }
+    }
+
+
+    [Serializable]
+    public sealed class ScaleFadeTweenEffect : UITweenDefinition
+    {
+        [SerializeField] private Vector3 hiddenScale = Vector3.zero;
+        [NonSerialized] private Vector3 shownScale;
+        [NonSerialized] private float shownAlpha;
+        public override TweenEffectType Type => TweenEffectType.ScaleFade;
+
+        protected override void CaptureShownState(Transform target)
+        {
+            shownScale = target.localScale;
+            shownAlpha = TweenFadeMotion.GetGroup(target).alpha;
+        }
+
+        protected override Tween CreateTween(Transform target, bool show, TweenTimingData timing)
+        {
+            float duration = show ? timing.DurationIn : timing.DurationOut;
+            return TweenFadeMotion.Create(target, target.DOScale(show ? shownScale : hiddenScale, duration),
+                show, shownAlpha, duration, show ? timing.EaseIn : timing.EaseOut,
+                show ? timing.DelayIn : timing.DelayOut);
+        }
+
+        protected override void ApplyShown(Transform target)
+        {
+            target.localScale = shownScale;
+            TweenFadeMotion.Apply(target, true, shownAlpha);
+        }
+
+        protected override void ApplyHidden(Transform target)
+        {
+            target.localScale = hiddenScale;
+            TweenFadeMotion.Apply(target, false, shownAlpha);
+        }
     }
 
 }

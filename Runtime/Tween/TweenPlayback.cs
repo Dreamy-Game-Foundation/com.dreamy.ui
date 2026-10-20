@@ -66,6 +66,8 @@ namespace Dreamy.UI
             currentCompletion = null;
             try
             {
+                // DOTween can defer removal until its next update. Stop writes immediately.
+                tween?.Pause();
                 tween?.Kill();
             }
             finally

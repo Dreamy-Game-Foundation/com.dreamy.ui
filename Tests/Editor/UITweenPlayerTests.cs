@@ -197,6 +197,8 @@ namespace Dreamy.UI.Tests.Editor
             Assert.That(player.Tweens.Count, Is.Zero);
         }
 
+        [TestCase(typeof(UITweenMoveFade), TweenEffectType.MoveFade)]
+        [TestCase(typeof(UITweenScaleFade), TweenEffectType.ScaleFade)]
         [TestCase(typeof(UITweenScale), TweenEffectType.Scale)]
         [TestCase(typeof(UITweenFade), TweenEffectType.Fade)]
         [TestCase(typeof(UITweenMove), TweenEffectType.Move)]
@@ -222,6 +224,96 @@ namespace Dreamy.UI.Tests.Editor
                 Assert.That(TweenPresetLibrary.Resolve(effectType), Is.SameAs(preset));
             }
             finally { SetStatic(typeof(TweenPresetLibrary), "cached", previous); }
+        }
+
+        [TestCase(TweenCollectionMode.Auto, false)]
+        [TestCase(TweenCollectionMode.Auto, true)]
+        [TestCase(TweenCollectionMode.Manual, false)]
+        [TestCase(TweenCollectionMode.Manual, true)]
+        public void CombinedFade_AnimatesBothChannels_WithDelayAndInputGating(TweenCollectionMode mode, bool move)
+        {
+            Transform target = AddCombinedTween(mode, move);
+            CanvasGroup group = target.GetComponent<CanvasGroup>();
+            player.Init();
+            Assert.That(group.alpha, Is.Zero);
+            Assert.That(group.blocksRaycasts, Is.False);
+            UniTask show = player.ShowTween(CancellationToken.None);
+            MakeManual(target);
+            DOTween.ManualUpdate(0.39f, 0.39f);
+            Assert.That(group.alpha, Is.Zero);
+            DOTween.ManualUpdate(0.06f, 0.06f);
+            Assert.That(group.alpha, Is.InRange(0.01f, 0.59f));
+            if (move)
+                Assert.That(((RectTransform)target).anchoredPosition.y, Is.InRange(-99f, -1f));
+            else
+                Assert.That(target.localScale.x, Is.InRange(0.01f, 1.99f));
+            Assert.That(group.interactable, Is.False);
+            DOTween.ManualUpdate(0.1f, 0.1f);
+            show.GetAwaiter().GetResult();
+            Assert.That(group.alpha, Is.EqualTo(0.6f).Within(0.001f));
+            Assert.That(group.interactable && group.blocksRaycasts, Is.True);
+            Assert.That(target.localScale, Is.EqualTo(Vector3.one * 2f));
+            Assert.That(((RectTransform)target).anchoredPosition, Is.EqualTo(Vector2.zero));
+
+            UniTask hide = player.HideTween(CancellationToken.None);
+            Assert.That(group.interactable || group.blocksRaycasts, Is.False);
+            MakeManual(target);
+            DOTween.ManualUpdate(0.29f, 0.29f);
+            Assert.That(group.alpha, Is.EqualTo(0.6f).Within(0.001f));
+            DOTween.ManualUpdate(0.12f, 0.12f);
+            hide.GetAwaiter().GetResult();
+            Assert.That(group.alpha, Is.Zero);
+            if (move)
+                Assert.That(((RectTransform)target).anchoredPosition, Is.EqualTo(new Vector2(0f, -100f)));
+            else
+                Assert.That(target.localScale, Is.EqualTo(Vector3.zero));
+        }
+
+        [TestCase(TweenCollectionMode.Auto, false)]
+        [TestCase(TweenCollectionMode.Auto, true)]
+        [TestCase(TweenCollectionMode.Manual, false)]
+        [TestCase(TweenCollectionMode.Manual, true)]
+        public void CombinedFade_KillStopsMotionAndFade_AndSettlesPlayback(TweenCollectionMode mode, bool move)
+        {
+            Transform target = AddCombinedTween(mode, move);
+            player.Init();
+            UniTask show = player.ShowTween(CancellationToken.None);
+            MakeManual(target);
+            DOTween.ManualUpdate(0.45f, 0.45f);
+            player.Kill();
+            float alpha = target.GetComponent<CanvasGroup>().alpha;
+            Vector3 scale = target.localScale;
+            Vector2 position = ((RectTransform)target).anchoredPosition;
+            DOTween.ManualUpdate(1f, 1f);
+            Assert.That(show.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+            Assert.That(target.GetComponent<CanvasGroup>().alpha, Is.EqualTo(alpha));
+            Assert.That(target.localScale, Is.EqualTo(scale));
+            Assert.That(((RectTransform)target).anchoredPosition, Is.EqualTo(position));
+            Assert.That(DOTween.IsTweening(target, true), Is.False);
+        }
+
+        private Transform AddCombinedTween(TweenCollectionMode mode, bool move)
+        {
+            Set(player, "collectionMode", mode);
+            GameObject target = new GameObject("Combined target", typeof(RectTransform), typeof(CanvasGroup));
+            target.transform.SetParent(root.transform);
+            target.transform.localScale = Vector3.one * 2f;
+            target.GetComponent<CanvasGroup>().alpha = 0.6f;
+            if (mode == TweenCollectionMode.Auto)
+            {
+                Component tween = target.AddComponent(move ? typeof(UITweenMoveFade) : typeof(UITweenScaleFade));
+                Set(tween, "settings", preset);
+            }
+            else
+            {
+                UITweenDefinition tween = move ? (UITweenDefinition)new MoveFadeTweenEffect() : new ScaleFadeTweenEffect();
+                Set(tween, "settings", preset);
+                TweenTargetGroup group = new TweenTargetGroup();
+                Set(group, "target", target.transform);
+                Set(group, "tweens", new List<UITweenDefinition> { tween });
+                ((List<TweenTargetGroup>)Get(player, "manualTargets")).Add(group);
+            }
+            return target.transform;
         }
 
         private Transform AddTween(TweenCollectionMode mode)

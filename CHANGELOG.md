@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] - 2026-10-22
 
 - Moved MoveFade/ScaleFade presets out of Runtime into `Samples~/TweenPresets/Resources/Tween` and copied the six sandbox tween presets into the same sample.
 

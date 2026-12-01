@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] - 2026-12-01
+
+- Added opt-in Ignore Time Scale to tween presets and Auto/Manual overrides, including show/hide delays, stagger and combined effects during pause. Defaults remain scaled; existing assets need no migration.
+- Verified 44 EditMode tween cases (16 pause regressions) in Unity 6000.4.12f1 through IvanMurzak MCP. Visual PlayMode/device validation is not included.
+
 ## [1.1.0] - 2026-10-22
 
 - Moved MoveFade/ScaleFade presets out of Runtime into `Samples~/TweenPresets/Resources/Tween` and copied the six sandbox tween presets into the same sample.

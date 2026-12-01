@@ -18,6 +18,7 @@ namespace Dreamy.UI.Editor
             DrawOverride(ref y, position.x, position.width, property, "overrideDurationOut", "durationOut", "Hide Duration");
             DrawOverride(ref y, position.x, position.width, property, "overrideDelayIn", "delayIn", "Show Delay");
             DrawOverride(ref y, position.x, position.width, property, "overrideDelayOut", "delayOut", "Hide Delay");
+            DrawOverride(ref y, position.x, position.width, property, "overrideIgnoreTimeScale", "ignoreTimeScale", "Ignore Time Scale");
             EditorGUI.EndProperty();
         }
 
@@ -30,6 +31,7 @@ namespace Dreamy.UI.Editor
             height += GetOverrideHeight(property, "overrideDurationOut", "durationOut");
             height += GetOverrideHeight(property, "overrideDelayIn", "delayIn");
             height += GetOverrideHeight(property, "overrideDelayOut", "delayOut");
+            height += GetOverrideHeight(property, "overrideIgnoreTimeScale", "ignoreTimeScale");
             return height;
         }
 

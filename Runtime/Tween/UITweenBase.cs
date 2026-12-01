@@ -23,6 +23,10 @@ namespace Dreamy.UI
         [SerializeField] private bool overrideDelayOut;
         [SerializeField, Min(0f)] private float delayOut;
 
+        [SerializeField] private bool overrideIgnoreTimeScale;
+        [SerializeField, Tooltip("Run show/hide tweens and delays while Time.timeScale is zero.")]
+        private bool ignoreTimeScale;
+
         private bool isInitialized;
         private TweenPlayback playback;
         private bool hasDelayOverride;
@@ -40,6 +44,7 @@ namespace Dreamy.UI
         public float DurationOut => ResolveTiming().DurationOut;
         public float DelayIn => ResolveTiming().DelayIn;
         public float DelayOut => ResolveTiming().DelayOut;
+        public bool IgnoreTimeScale => ResolveTiming().IgnoreTimeScale;
 
         protected virtual void Reset()
         {
@@ -121,7 +126,7 @@ namespace Dreamy.UI
                 return UniTask.CompletedTask;
             }
 
-            return Playback.Play(tween, onComplete, this);
+            return Playback.Play(tween, onComplete, this, IgnoreTimeScale);
         }
 
         private async UniTask PlaySafely(bool show, CancellationToken token)
@@ -175,7 +180,8 @@ namespace Dreamy.UI
                 durationOut,
                 // Keep non-zero delays authored before override flags were introduced.
                 overrideDelayIn || delayIn != 0f ? delayIn : preset ? preset.DelayIn : 0f,
-                overrideDelayOut || delayOut != 0f ? delayOut : preset ? preset.DelayOut : 0f);
+                overrideDelayOut || delayOut != 0f ? delayOut : preset ? preset.DelayOut : 0f,
+                overrideIgnoreTimeScale, ignoreTimeScale);
             timing = timing.WithDelays(
                 hasDelayOverride ? delayInOverride : timing.DelayIn,
                 hasDelayOverride ? delayOutOverride : timing.DelayOut);

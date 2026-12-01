@@ -4,7 +4,7 @@ Package thuộc Dreamy Game Studio. Hướng dẫn dưới đây mô tả cấu 
 
 ## Cài package
 
-Phiên bản hiện tại: **1.1.0** — Git tag `v1.1.0`. Version này tiếp nối tag 1.x cao nhất đã phát hành; các tag 0.x cũ được giữ nguyên để không làm hỏng tham chiếu lịch sử.
+Phiên bản hiện tại: **1.2.0** — Git tag `v1.2.0`. Version này tiếp nối tag 1.x cao nhất đã phát hành; các tag 0.x cũ được giữ nguyên để không làm hỏng tham chiếu lịch sử.
 
 Dùng Unity 6000.0 trở lên. Sandbox đã tham chiếu package bằng `file:../LocalPackages/com.dreamy.ui`. Project khác dùng Package Manager > + > Install package from disk và chọn package.json, hoặc Git URL của repository nội bộ. Cài cả dependency Dreamy/Git vào manifest của game; version dependency không tự cấu hình registry riêng.
 
@@ -15,6 +15,10 @@ Dependency trực tiếp theo package.json:
 - `com.demigiant.dotween` (0.0.3)
 - `com.dreamy.core` (1.1.2)
 - `com.dreamy.assets` (1.0.1)
+
+## Kiểm chứng 1.2.0
+
+44/44 test tween EditMode đạt trên Unity 6000.4.12f1, gồm 16 ca pause/override ở Auto và Manual. Kiểm tra dùng clock deterministic của DOTween; chưa có kiểm chứng trực quan PlayMode/device. Asset cũ mặc định vẫn dùng scaled time; chỉ bật Ignore Time Scale cho tween cần chạy khi pause.
 
 ## Cấu trúc và asmdef
 
@@ -43,6 +47,8 @@ UIPanel chọn Layer Screen/Popup/Overlay; đặt UILayerRoot dưới manager ho
 ## Animation và tiện ích
 
 UITweenPlayer có Auto (thu thập component dưới hierarchy, dừng tại player lồng) và Manual (nhóm target/effect được cấu hình trong Inspector). Tạo preset tại Assets/Create/Dreamy/UI/Tween Preset; cấu hình TweenPresetLibrary hoặc override duration/ease/delay cho show/hide.
+
+Để tween màn pause vẫn chạy khi `Time.timeScale = 0`, bật **Ignore Time Scale** trong `TweenSettings` preset. Có thể override từng component Auto bằng **Override Ignore Time Scale** và **Ignore Time Scale**, hoặc từng effect Manual bằng **Ignore Time Scale** trong phần override rồi bật giá trị bên dưới. Tùy chọn áp dụng cho cả Show/Hide, delay/stagger và hiệu ứng ghép MoveFade/ScaleFade. Mặc định tắt để giữ hành vi cũ; thay đổi có hiệu lực ở lần phát tiếp theo.
 
 MoveFade và ScaleFade có component `UITweenMoveFade`/`UITweenScaleFade` cho Auto, hoặc chọn hiệu ứng tương ứng bằng nút **+** trong Manual. Import sample **Tween Presets** trong Package Manager để dùng preset MoveFade/ScaleFade; library của project vẫn được ưu tiên. MoveFade dùng hidden offset (mặc định Y = -100); ScaleFade dùng hidden scale (mặc định 0). Cả hai giữ vị trí/scale và alpha ban đầu khi hiện, tắt tương tác/raycast trong lúc chuyển tiếp và khi ẩn.
 

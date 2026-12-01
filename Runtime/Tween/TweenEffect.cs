@@ -34,6 +34,10 @@ namespace Dreamy.UI
         [SerializeField] private bool overrideDelayOut;
         [SerializeField, Min(0f)] private float delayOut;
 
+        [SerializeField] private bool overrideIgnoreTimeScale;
+        [SerializeField, Tooltip("Run show/hide tweens and delays while Time.timeScale is zero.")]
+        private bool ignoreTimeScale;
+
         internal TweenTimingData Resolve(TweenSettings preset)
         {
             return TweenSettingsResolver.Resolve(
@@ -43,7 +47,8 @@ namespace Dreamy.UI
                 overrideDurationIn, durationIn,
                 overrideDurationOut, durationOut,
                 overrideDelayIn ? delayIn : preset ? preset.DelayIn : 0f,
-                overrideDelayOut ? delayOut : preset ? preset.DelayOut : 0f);
+                overrideDelayOut ? delayOut : preset ? preset.DelayOut : 0f,
+                overrideIgnoreTimeScale, ignoreTimeScale);
         }
     }
 
@@ -157,7 +162,7 @@ namespace Dreamy.UI
                         if (show) ApplyShown(target);
                         else ApplyHidden(target);
                     },
-                    owner).AttachExternalCancellation(token);
+                    owner, resolved.IgnoreTimeScale).AttachExternalCancellation(token);
             }
             catch (MissingReferenceException)
             {

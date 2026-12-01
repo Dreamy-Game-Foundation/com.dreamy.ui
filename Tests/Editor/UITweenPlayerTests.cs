@@ -17,11 +17,13 @@ namespace Dreamy.UI.Tests.Editor
         private GameObject root;
         private UITweenPlayer player;
         private TweenSettings preset;
+        private float previousTimeScale;
         private readonly List<Object> assets = new List<Object>();
 
         [SetUp]
         public void SetUp()
         {
+            previousTimeScale = Time.timeScale;
             root = new GameObject("Tween test root");
             player = root.AddComponent<UITweenPlayer>();
             preset = ScriptableObject.CreateInstance<TweenSettings>();
@@ -35,6 +37,7 @@ namespace Dreamy.UI.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            Time.timeScale = previousTimeScale;
             player.Kill();
             Object.DestroyImmediate(root);
             foreach (Object asset in assets) Object.DestroyImmediate(asset);
@@ -292,6 +295,83 @@ namespace Dreamy.UI.Tests.Editor
             Assert.That(DOTween.IsTweening(target, true), Is.False);
         }
 
+        [TestCase(TweenCollectionMode.Auto, 0, false)]
+        [TestCase(TweenCollectionMode.Auto, 0, true)]
+        [TestCase(TweenCollectionMode.Auto, 1, false)]
+        [TestCase(TweenCollectionMode.Auto, 1, true)]
+        [TestCase(TweenCollectionMode.Auto, 2, false)]
+        [TestCase(TweenCollectionMode.Auto, 2, true)]
+        [TestCase(TweenCollectionMode.Manual, 0, false)]
+        [TestCase(TweenCollectionMode.Manual, 0, true)]
+        [TestCase(TweenCollectionMode.Manual, 1, false)]
+        [TestCase(TweenCollectionMode.Manual, 1, true)]
+        [TestCase(TweenCollectionMode.Manual, 2, false)]
+        [TestCase(TweenCollectionMode.Manual, 2, true)]
+        public void Pause_PresetControlsShowHideAndDelay(TweenCollectionMode mode, int effect, bool ignoreTimeScale)
+        {
+            preset.IgnoreTimeScale = ignoreTimeScale;
+            Transform target = effect == 0 ? AddTween(mode) : AddCombinedTween(mode, effect == 2);
+            // Stagger overrides must preserve the selected clock.
+            target.gameObject.AddComponent<TweenDelayByIndex>().Apply(1, 0.4f, 0.3f, 1);
+            player.Init();
+            Time.timeScale = 0f;
+            UniTask show = player.ShowTween(CancellationToken.None);
+            MakeManual(target);
+            DOTween.ManualUpdate(0f, 0.39f);
+            Assert.That(target.localScale, Is.EqualTo(effect == 2 ? Vector3.one * 2f : Vector3.zero));
+            if (effect != 0) Assert.That(target.GetComponent<CanvasGroup>().alpha, Is.Zero);
+            DOTween.ManualUpdate(0f, 0.12f);
+            Assert.That(show.Status, Is.EqualTo(ignoreTimeScale ? UniTaskStatus.Succeeded : UniTaskStatus.Pending));
+            if (!ignoreTimeScale)
+            {
+                Assert.That(target.localScale, Is.EqualTo(effect == 2 ? Vector3.one * 2f : Vector3.zero));
+                // Resume the scaled clock to prepare a hide, keeping the test deterministic.
+                DOTween.ManualUpdate(0.51f, 0f);
+            }
+            Assert.That(show.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+            show.GetAwaiter().GetResult();
+            Vector3 shownScale = effect == 0 ? Vector3.one : Vector3.one * 2f;
+            Assert.That(target.localScale, Is.EqualTo(shownScale));
+            if (effect != 0) Assert.That(target.GetComponent<CanvasGroup>().alpha, Is.EqualTo(0.6f).Within(0.001f));
+
+            UniTask hide = player.HideTween(CancellationToken.None);
+            MakeManual(target);
+            DOTween.ManualUpdate(0f, 0.29f);
+            Assert.That(target.localScale, Is.EqualTo(shownScale));
+            DOTween.ManualUpdate(0f, 0.12f);
+            Assert.That(hide.Status, Is.EqualTo(ignoreTimeScale ? UniTaskStatus.Succeeded : UniTaskStatus.Pending));
+            if (!ignoreTimeScale) DOTween.ManualUpdate(0.41f, 0f);
+            Assert.That(hide.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+            hide.GetAwaiter().GetResult();
+            if (effect != 0) Assert.That(target.GetComponent<CanvasGroup>().alpha, Is.Zero);
+            if (effect == 2)
+                Assert.That(((RectTransform)target).anchoredPosition, Is.EqualTo(new Vector2(0f, -100f)));
+            else
+                Assert.That(target.localScale, Is.EqualTo(Vector3.zero));
+        }
+
+        [TestCase(TweenCollectionMode.Auto, false)]
+        [TestCase(TweenCollectionMode.Auto, true)]
+        [TestCase(TweenCollectionMode.Manual, false)]
+        [TestCase(TweenCollectionMode.Manual, true)]
+        public void Pause_ExplicitOverrideCanEnableOrDisableUnscaledTime(TweenCollectionMode mode, bool ignoreTimeScale)
+        {
+            preset.IgnoreTimeScale = !ignoreTimeScale;
+            Transform target = AddTween(mode);
+            player.Init();
+            object settingsOwner = mode == TweenCollectionMode.Auto
+                ? (object)player.Tweens[0] : Get(player.Tweens[0], "overrideSettings");
+            Set(settingsOwner, "overrideIgnoreTimeScale", true);
+            Set(settingsOwner, "ignoreTimeScale", ignoreTimeScale);
+            Time.timeScale = 0f;
+            UniTask show = player.ShowTween(CancellationToken.None);
+            MakeManual(target);
+            DOTween.ManualUpdate(0f, 0.51f);
+            Assert.That(show.Status, Is.EqualTo(ignoreTimeScale ? UniTaskStatus.Succeeded : UniTaskStatus.Pending));
+            player.Kill();
+            Assert.That(show.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+        }
+
         private Transform AddCombinedTween(TweenCollectionMode mode, bool move)
         {
             Set(player, "collectionMode", mode);
@@ -342,7 +422,7 @@ namespace Dreamy.UI.Tests.Editor
         {
             List<Tween> tweens = DOTween.TweensByTarget(target);
             Assert.That(tweens, Is.Not.Null);
-            foreach (Tween tween in tweens) tween.SetUpdate(UpdateType.Manual);
+            foreach (Tween tween in tweens) tween.SetUpdate(UpdateType.Manual, (bool)Get(tween, "isIndependentUpdate"));
         }
 
         private static void AssertTiming(object tween, float show, float hide)

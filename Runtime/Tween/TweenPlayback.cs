@@ -13,7 +13,8 @@ namespace Dreamy.UI
         public UniTask Play(
             Tween tween,
             Action onComplete,
-            UnityEngine.Object owner)
+            UnityEngine.Object owner,
+            bool ignoreTimeScale = false)
         {
             if (tween == null)
             {
@@ -21,6 +22,8 @@ namespace Dreamy.UI
             }
 
             Kill();
+            // Apply to the root tween/sequence so delays and every joined channel share the clock.
+            tween.SetUpdate(UpdateType.Normal, ignoreTimeScale);
             currentTween = tween;
 
             UniTaskCompletionSource completionSource = new UniTaskCompletionSource();

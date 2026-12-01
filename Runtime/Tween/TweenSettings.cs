@@ -15,6 +15,8 @@ namespace Dreamy.UI
         public float DurationOut = 0.2f;
         public float DelayIn;
         public float DelayOut;
+        [Tooltip("Run show/hide tweens and their delays using unscaled time, including while the game is paused.")]
+        public bool IgnoreTimeScale;
 
         private void OnValidate()
         {

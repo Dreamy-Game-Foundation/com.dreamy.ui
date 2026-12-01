@@ -21,7 +21,9 @@ namespace Dreamy.UI
             bool overrideDurationOut,
             float durationOut,
             float delayIn,
-            float delayOut)
+            float delayOut,
+            bool overrideIgnoreTimeScale = false,
+            bool ignoreTimeScale = false)
         {
             return new TweenTimingData(
                 overrideEaseIn ? easeIn : settings ? settings.EaseIn : DefaultEaseIn,
@@ -37,7 +39,8 @@ namespace Dreamy.UI
                         ? durationOut
                         : settings ? settings.DurationOut : DefaultDurationOut),
                 Mathf.Max(0f, delayIn),
-                Mathf.Max(0f, delayOut));
+                Mathf.Max(0f, delayOut),
+                overrideIgnoreTimeScale ? ignoreTimeScale : settings && settings.IgnoreTimeScale);
         }
     }
 }

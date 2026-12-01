@@ -10,7 +10,8 @@ namespace Dreamy.UI
             float durationIn,
             float durationOut,
             float delayIn,
-            float delayOut)
+            float delayOut,
+            bool ignoreTimeScale = false)
         {
             EaseIn = easeIn;
             EaseOut = easeOut;
@@ -18,6 +19,7 @@ namespace Dreamy.UI
             DurationOut = durationOut;
             DelayIn = delayIn;
             DelayOut = delayOut;
+            IgnoreTimeScale = ignoreTimeScale;
         }
 
         public Ease EaseIn { get; }
@@ -26,6 +28,7 @@ namespace Dreamy.UI
         public float DurationOut { get; }
         public float DelayIn { get; }
         public float DelayOut { get; }
+        public bool IgnoreTimeScale { get; }
 
         public TweenTimingData WithDelays(float delayIn, float delayOut)
         {
@@ -35,7 +38,8 @@ namespace Dreamy.UI
                 DurationIn,
                 DurationOut,
                 delayIn,
-                delayOut);
+                delayOut,
+                IgnoreTimeScale);
         }
     }
 }

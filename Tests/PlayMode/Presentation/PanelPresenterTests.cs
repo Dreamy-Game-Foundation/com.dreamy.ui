@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Dreamy.UI.Tests.Editor
+namespace Dreamy.UI.Tests.PlayMode
 {
     public sealed class PresenterTestPanel : UIPanel
     {
@@ -58,6 +58,8 @@ namespace Dreamy.UI.Tests.Editor
         [SetUp]
         public void SetUp()
         {
+            creates = shows = disposals = 0;
+            failShow = false;
             root = new GameObject("Presenter manager");
             manager = root.AddComponent<PanelManager>();
             panel = new GameObject("Cached view").AddComponent<PresenterTestPanel>();

@@ -6,6 +6,9 @@ using Cysharp.Threading.Tasks;
 using Dreamy.Assets;
 using Dreamy.Core;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace Dreamy.UI
 {
@@ -89,7 +92,14 @@ namespace Dreamy.UI
 
         private void Update()
         {
+            // Both mode deliberately uses only the new path so one press closes one panel.
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+#elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.Escape))
+#else
+            if (false)
+#endif
             {
                 TryCloseCurrentPanel();
             }

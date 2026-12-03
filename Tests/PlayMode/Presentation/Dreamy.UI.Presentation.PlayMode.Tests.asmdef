@@ -1,0 +1,20 @@
+{
+    "name": "Dreamy.UI.Presentation.PlayMode.Tests",
+    "references": [
+        "Dreamy.UI.Runtime",
+        "Dreamy.UI.Presentation",
+        "Dreamy.Core.Runtime",
+        "UniTask",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

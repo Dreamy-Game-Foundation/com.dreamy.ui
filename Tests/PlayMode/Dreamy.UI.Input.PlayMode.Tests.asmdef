@@ -1,0 +1,23 @@
+{
+    "name": "Dreamy.UI.Input.PlayMode.Tests",
+    "references": [
+        "Dreamy.UI.Runtime",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "UnityEngine.TestRunner",
+        "UniTask",
+        "Dreamy.Core.Runtime",
+        "Dreamy.UI.Presentation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "ENABLE_INPUT_SYSTEM"
+    ]
+}

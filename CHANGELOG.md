@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — AI-ready integration
+
+- Run presenter lifecycle fixtures in PlayMode, reset fixture counters per test, and preserve their GUIDs; EditMode cannot exercise normal enable/disable callbacks.
+- Declare `com.unity.inputsystem` for self-contained runtime/sample integration. Escape uses Input System when enabled, with guarded legacy fallback and no-keyboard handling.
+
+
 ## [1.2.0] - 2026-12-01
 
 - Added opt-in Ignore Time Scale to tween presets and Auto/Manual overrides, including show/hide delays, stagger and combined effects during pause. Defaults remain scaled; existing assets need no migration.
